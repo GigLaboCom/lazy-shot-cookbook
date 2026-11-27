@@ -201,7 +201,7 @@ Create an annotated screenshot from a source screenshot.
 | `screenshot_id` | string | yes | Source ID or keyword |
 | `keyword` | string | yes | Keyword for the new markers screenshot |
 | `markers` | array | no* | Objects: `x`, `y` (required), `label`, `color` (hex), `size` (16–64, default 32) |
-| `preset_name` | string | no* | Apply a saved preset instead of explicit coordinates |
+| `preset_name` | string | no* | Apply a saved preset instead of explicit coordinates. Positions are scaled from the preset's region to the source image |
 | `edit_existing` | boolean | no | `true` updates the source in place. Default `false` — a copy is created |
 
 \* Give either `markers` or `preset_name`.
@@ -236,7 +236,22 @@ No parameters. All saved marker layouts.
 | --- | --- | --- |
 | `name` | string | yes |
 
-One preset with its full marker data.
+One preset with its full marker data, normalised:
+
+```json
+{
+  "name": "orders-admin-map",
+  "coordinate_space": "region",
+  "region": { "x": 260, "y": 170, "width": 900, "height": 600 },
+  "screen": { "width": 1800, "height": 1169 },
+  "marker_size": 28, "marker_color": "#ff0000", "marker_count": 4,
+  "markers": [ { "index": 1, "label": "", "x": 106, "y": 87, "color": "#ff0000", "size": 28 } ]
+}
+```
+
+`x`/`y` are relative to `region`, in the points of the screen the preset was saved on. `add_markers` with `preset_name` multiplies them by image size ÷ region size on each axis (×2 for a Retina capture of the same area). `size` is a badge size in UI points and is not scaled.
+
+**Fixed in 0.0.11.** Up to 0.0.10, `add_markers` with `preset_name` rejected every preset saved from the app (`Failed to parse preset data: invalid type: map, expected a sequence`), `list_marker_presets` reported `marker_count: 0` for them, and `get_marker_preset` returned the raw stored JSON.
 
 ### `search_marker_presets`
 
